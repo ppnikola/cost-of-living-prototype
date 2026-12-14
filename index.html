@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost of living ranking — prototype</title>
+<meta name="claude:search" content="Clickable mobile prototype (390 px wide) for comparing the cost of living between cities. A home screen with a city dropdown, filter chips and city cards, plus a compare screen with tabs for numbers, restaurants and transport, price rows that open a bottom sheet, and an index tooltip. Clean white UI with blue accents; data comes from Numbeo for Moscow, Milan, Bergamo and Brescia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fg:#0E1117; --sub:#445371; --blue:#0055FF; --icon:#858FA3;
+  --border:rgba(68,83,113,.15); --hover:rgba(68,83,113,.05);
+  --shadow:0 12px 20px rgba(68,83,113,.05),0 0 20px rgba(68,83,113,.10);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:#fff}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--fg);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #3377FF;outline-offset:2px}
+
+body{background:#fff;padding:24px 0}
+.device{position:relative;width:418px;height:872px;margin:0 auto;background:#0E1117;border-radius:62px;padding:14px;box-shadow:0 0 0 2px #3a3f4b inset,0 20px 50px rgba(14,17,23,.25)}
+.device::before,.device::after{content:"";position:absolute;width:4px;background:#2a2f3a;border-radius:2px}
+.device::before{left:-4px;top:150px;height:64px;box-shadow:0 90px 0 #2a2f3a}
+.device::after{right:-4px;top:200px;height:100px}
+.phone{position:relative;width:390px;height:844px;background:#fff;border-radius:48px;overflow:hidden;isolation:isolate}
+.scroll{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.island{position:absolute;z-index:100;top:11px;left:50%;width:126px;height:37px;margin-left:-63px;background:#0E1117;border-radius:20px;pointer-events:none}
+.homebar{position:absolute;z-index:100;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;background:#0E1117;border-radius:3px;pointer-events:none}
+.statusbg{position:absolute;z-index:45;top:0;left:0;right:0;height:54px;background:#fff;pointer-events:none}
+.page{position:relative;min-height:844px;padding:60px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1,h2{margin:0;font-size:22px;line-height:24px;font-weight:800}
+
+/* topbar */
+.top{display:flex;justify-content:space-between;align-items:center}
+.sq{padding:4px;background:#F5F6F8;border-radius:6px;display:flex}
+.sq svg{display:block}
+.row8{display:flex;gap:8px;align-items:center}
+
+/* selects */
+.selwrap{position:relative;flex:1;min-width:0}
+.page>.selwrap{flex:none}
+.sel{width:100%;height:48px;padding:0 12px;background:#fff;border-radius:6px;outline:2px solid var(--border);outline-offset:-2px;display:flex;align-items:center;gap:8px}
+.sel .col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.sel .lab{font-size:16px;line-height:24px;color:var(--sub)}
+.sel.filled .lab{font-size:12px;line-height:16px}
+.sel .val{font-size:16px;line-height:24px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sel.open{outline-color:#3377FF;box-shadow:0 0 0 4px rgba(0,85,255,.10)}
+.sel.open .lab{color:var(--blue)}
+.sel.open svg.chev{transform:rotate(180deg)}
+.menu{position:absolute;left:0;right:0;top:56px;z-index:20;background:#fff;box-shadow:0 32px 32px rgba(68,83,113,.05),0 0 32px rgba(68,83,113,.10);border-radius:6px;padding:8px 12px;display:flex;flex-direction:column;gap:4px}
+.mi{padding:8px 12px;border-radius:6px;font-size:14px;line-height:20px;width:100%}
+.mi:hover{background:var(--hover)}
+.mi.sel-on{background:rgba(0,85,255,.05);color:var(--blue)}
+
+/* chips */
+.chips{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.chip{height:32px;padding:0 12px;border-radius:9999px;background:rgba(68,83,113,.10);font-size:16px;line-height:24px;display:flex;align-items:center}
+.chip.on{background:var(--blue);color:#fff}
+
+/* cards */
+.list{display:flex;flex-direction:column;gap:8px}
+.card{width:100%;padding:12px;background:#fff;box-shadow:var(--shadow);border-radius:6px;display:flex}
+.card.city{padding:16px 12px;min-height:112px}
+.card .body{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.card.art .body{gap:8px;min-height:80px}
+.t{font-size:14px;line-height:20px;font-weight:800}
+.d{font-size:14px;line-height:20px;color:var(--sub)}
+.tt{display:flex;flex-direction:column;gap:4px}
+.link{font-size:14px;line-height:20px;font-weight:600;color:var(--blue);padding:2px 0;align-self:flex-start}
+.badge-i{padding:12px;background:rgba(25,152,255,.10);border-radius:6px;display:flex;align-items:center;justify-content:center;align-self:flex-start;cursor:pointer;font-size:22px;line-height:24px;font-weight:800;color:#1998FF}
+
+/* tooltip */
+.tip{position:absolute;z-index:30;width:229px;padding:12px;background:#fff;box-shadow:var(--shadow);border-radius:6px;display:flex;flex-direction:column;gap:4px}
+.tip b{font-size:16px;line-height:24px;font-weight:600;color:var(--fg)}
+.tip span{font-size:12px;line-height:16px;color:var(--sub)}
+.tip::before{content:"";position:absolute;top:-5px;right:22px;width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:-2px -2px 4px rgba(68,83,113,.05)}
+
+/* tabs */
+.tabs{position:relative;display:flex}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:48px;border-top:2px solid var(--border)}
+.tab{flex:1;padding:12px;display:flex;justify-content:center;align-items:center;gap:4px;border-radius:6px 6px 0 0;font-size:14px;line-height:20px;font-weight:600;color:var(--fg);position:relative;text-align:center;overflow:hidden}
+.tab.on{background:rgba(0,85,255,.10);color:var(--blue)}
+.tab.on::after{content:"";position:absolute;left:0;right:0;top:48px;border-top:2px solid var(--blue);z-index:1}
+.tab .tx{padding:2px 0}
+
+/* stats */
+.stat{display:flex;align-items:center;gap:12px;border-radius:6px}
+.stat .pct{width:104px;flex:none;padding:16px 12px;border-radius:6px;display:flex;justify-content:center}
+.stat .pct span{width:80px;text-align:center;font-size:22px;line-height:24px;font-weight:800}
+.bad{background:#FCE8EA;color:#E15563}
+.good{background:#E6F6EC;color:#2FB05F}
+.stat .txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+
+/* price table */
+.table{display:flex;flex-direction:column;gap:8px}
+.tr{display:grid;grid-template-columns:116.67px 1fr 1fr;gap:4px;border-radius:6px;width:100%}
+.tr>div{padding:8px 12px;font-size:14px;line-height:20px;border-radius:6px}
+.tr.head{position:sticky;top:54px;z-index:10;background:#fff}
+.tr.head>div{background:var(--hover)}
+.nm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+.tr.btn:hover>div{background:var(--hover)}
+.tr.picked>div,.tr.picked:hover>div{background:#E6EEFF}
+.tr.btn{cursor:pointer}
+
+/* bottom sheet */
+.ov{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);transition:background .3s ease,backdrop-filter .3s ease,-webkit-backdrop-filter .3s ease}
+.ov.show{background:rgba(0,0,0,.20);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.sheet{touch-action:none;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);will-change:transform;position:absolute;left:0;right:0;bottom:0;padding:24px 16px 40px;background:#fff;border-radius:24px 24px 0 0;display:flex;flex-direction:column;align-items:center;gap:24px}
+.ov.show .sheet{transform:translateY(0)}
+.sheet.drag{transition:none}
+.grab{width:120px;border-top:2px solid var(--fg);margin-top:0;cursor:grab;padding:8px 0;background:linear-gradient(var(--fg),var(--fg)) center/100% 2px no-repeat;border:0}
+.sheet .hd{align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.bdg{height:24px;padding:0 8px;border-radius:6px;color:#fff;font-size:12px;line-height:24px;font-weight:600}
+.bdg.e{background:#E14453}.bdg.s{background:#34B263}
+.sheet .grid{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.g3{display:flex;gap:8px}
+.g3>div{flex:1;padding:8px 12px;border-radius:6px;font-size:14px;line-height:20px;display:flex;align-items:center}
+.g3.h>div{background:#F2F6FF;color:var(--blue)}
+.g3.v>div{background:var(--hover)}
+</style>
+</head>
+<body>
+<div class="device"><div class="phone" id="phone"><div class="scroll" id="scroll"><div class="page" id="page"></div></div><div class="statusbg"></div><div class="island"></div><div class="homebar"></div></div></div>
+
+<script>
+(() => {
+  /* ---------- Numbeo data (Moscow vs city), source: numbeo.com compare_cities, Dec 2026 ---------- */
+  const D0 = {
+    Milan: {
+      idx: 70.6, dist: null,
+      stats: [[34.1, 'higher'], [30.1, 'higher'], [44.0, 'higher'], [2.1, 'higher']],
+      rest: [
+        "Meal at an Inexpensive Restaurant|₽1,000.00(€11.17)|₽1,790.67(€20.00)|+79.1 %",
+        "Meal for Two at a Mid-Range Restaurant (Three Courses, Without Drinks)|₽5,000.00(€55.84)|₽7,162.70(€80.00)|+43.3 %",
+        "Combo Meal at McDonald's (or Equivalent Fast-Food Meal)|₽600.00(€6.70)|₽1,074.40(€12.00)|+79.1 %",
+        "Domestic Draft Beer (0.5 Liter)|₽400.00(€4.47)|₽581.97(€6.50)|+45.5 %",
+        "Imported Beer (0.33 Liter Bottle)|₽425.00(€4.75)|₽537.20(€6.00)|+26.4 %",
+        "Cappuccino (Regular Size)|₽322.67(€3.60)|₽167.32(€1.87)|-48.1 %",
+        "Soft Drink (Coca-Cola or Pepsi, 0.33 Liter Bottle)|₽142.94(€1.60)|₽301.32(€3.37)|+110.8 %",
+        "Bottled Water (0.33 Liter)|₽78.88(€0.88)|₽153.81(€1.72)|+95.0 %"],
+      trans: [
+        "One-Way Ticket (Local Transport)|₽80.00(€0.89)|₽196.97(€2.20)|+146.2 %",
+        "Monthly Public Transport Pass (Regular Price)|₽3,460.00(€38.64)|₽3,447.05(€38.50)|-0.4 %",
+        "Taxi Start (Standard Tariff)|₽300.00(€3.35)|₽626.74(€7.00)|+108.9 %",
+        "Taxi 1 km (Standard Tariff)|₽60.00(€0.67)|₽179.07(€2.00)|+198.4 %",
+        "Taxi 1 Hour Waiting (Standard Tariff)|₽1,000.00(€11.17)|₽4,700.52(€52.50)|+370.1 %",
+        "Gasoline (1 Liter)|₽77.49(€0.87)|₽175.57(€1.96)|+126.6 %",
+        "Volkswagen Golf 1.5 (or Equivalent New Compact Car)|₽3,700,000.00(€41,325.23)|₽2,903,935.72(€32,434.00)|-21.5 %",
+        "Toyota Corolla Sedan 1.6 (or Equivalent New Mid-Size Car)|₽3,334,000.00(€37,237.38)|₽3,097,865.69(€34,600.00)|-7.1 %"]
+    },
+    Bergamo: {
+      idx: 56.7, dist: 56.05,
+      stats: [[7.7, 'higher'], [11.1, 'lower'], [16.3, 'higher'], [43.5, 'higher']],
+      rest: [
+        "Meal at an Inexpensive Restaurant|₽1,000.00(€11.17)|₽1,163.94(€13.00)|+16.4 %",
+        "Meal for Two at a Mid-Range Restaurant (Three Courses, Without Drinks)|₽5,000.00(€55.84)|₽6,715.03(€75.00)|+34.3 %",
+        "Combo Meal at McDonald's (or Equivalent Fast-Food Meal)|₽600.00(€6.70)|₽895.34(€10.00)|+49.2 %",
+        "Domestic Draft Beer (0.5 Liter)|₽400.00(€4.47)|₽447.67(€5.00)|+11.9 %",
+        "Imported Beer (0.33 Liter Bottle)|₽425.00(€4.75)|₽447.67(€5.00)|+5.3 %",
+        "Cappuccino (Regular Size)|₽322.67(€3.60)|₽152.21(€1.70)|-52.8 %",
+        "Soft Drink (Coca-Cola or Pepsi, 0.33 Liter Bottle)|₽142.94(€1.60)|₽257.21(€2.87)|+79.9 %",
+        "Bottled Water (0.33 Liter)|₽78.88(€0.88)|₽108.66(€1.21)|+37.8 %"],
+      trans: [
+        "One-Way Ticket (Local Transport)|₽80.00(€0.89)|₽152.21(€1.70)|+90.3 %",
+        "Monthly Public Transport Pass (Regular Price)|₽3,460.00(€38.64)|₽3,402.28(€38.00)|-1.7 %",
+        "Taxi Start (Standard Tariff)|₽300.00(€3.35)|₽823.71(€9.20)|+174.6 %",
+        "Taxi 1 km (Standard Tariff)|₽60.00(€0.67)|₽179.07(€2.00)|+198.4 %",
+        "Taxi 1 Hour Waiting (Standard Tariff)|₽1,000.00(€11.17)|₽3,133.68(€35.00)|+213.4 %",
+        "Gasoline (1 Liter)|₽77.49(€0.87)|₽167.31(€1.87)|+115.9 %",
+        "Volkswagen Golf 1.5 (or Equivalent New Compact Car)|₽3,700,000.00(€41,325.23)|₽2,811,357.88(€31,400.00)|-24.0 %",
+        "Toyota Corolla Sedan 1.6 (or Equivalent New Mid-Size Car)|₽3,334,000.00(€37,237.38)|₽2,913,426.29(€32,540.00)|-12.6 %"]
+    },
+    Brescia: {
+      idx: 66.0, dist: 103.83,
+      stats: [[25.3, 'higher'], [7.0, 'higher'], [43.2, 'higher'], [2.4, 'higher']],
+      rest: [
+        "Meal at an Inexpensive Restaurant|₽1,000.00(€11.17)|₽1,790.67(€20.00)|+79.1 %",
+        "Meal for Two at a Mid-Range Restaurant (Three Courses, Without Drinks)|₽5,000.00(€55.84)|₽6,715.03(€75.00)|+34.3 %",
+        "Combo Meal at McDonald's (or Equivalent Fast-Food Meal)|₽600.00(€6.70)|₽1,141.55(€12.75)|+90.3 %",
+        "Domestic Draft Beer (0.5 Liter)|₽400.00(€4.47)|₽537.20(€6.00)|+34.3 %",
+        "Imported Beer (0.33 Liter Bottle)|₽425.00(€4.75)|₽537.20(€6.00)|+26.4 %",
+        "Cappuccino (Regular Size)|₽322.67(€3.60)|₽207.12(€2.31)|-35.8 %",
+        "Soft Drink (Coca-Cola or Pepsi, 0.33 Liter Bottle)|₽142.94(€1.60)|₽279.79(€3.12)|+95.7 %",
+        "Bottled Water (0.33 Liter)|₽78.88(€0.88)|₽134.30(€1.50)|+70.3 %"],
+      trans: [
+        "One-Way Ticket (Local Transport)|₽80.00(€0.89)|₽152.21(€1.70)|+90.3 %",
+        "Monthly Public Transport Pass (Regular Price)|₽3,460.00(€38.64)|₽3,491.81(€39.00)|+0.9 %",
+        "Taxi Start (Standard Tariff)|₽300.00(€3.35)|₽761.04(€8.50)|+153.7 %",
+        "Taxi 1 km (Standard Tariff)|₽60.00(€0.67)|₽127.14(€1.42)|+111.9 %",
+        "Taxi 1 Hour Waiting (Standard Tariff)|₽1,000.00(€11.17)|₽2,506.94(€28.00)|+150.7 %",
+        "Gasoline (1 Liter)|₽77.49(€0.87)|₽171.46(€1.92)|+121.3 %",
+        "Volkswagen Golf 1.5 (or Equivalent New Compact Car)|₽3,700,000.00(€41,325.23)|₽2,903,935.72(€32,434.00)|-21.5 %",
+        "Toyota Corolla Sedan 1.6 (or Equivalent New Mid-Size Car)|₽3,334,000.00(€37,237.38)|₽3,103,834.60(€34,666.67)|-6.9 %"]
+    }
+  };
+  const STAT_LABELS = ['Cost of Living excluding rent', 'Cost of Living Including Rent', 'Restaurant Prices', 'Local Purchasing Power'];
+  const HOME_CITIES = ['Samara', 'Moscow', 'Saransk'];
+  const CITY_LIST = ['Milan', 'Bergamo', 'Brescia', 'Moscow', 'Samara', 'Saransk'];
+  /* Cities near the compared city, km from Numbeo "Nearby Cities" (only cities that have their own index). Samara/Saransk/Moscow: none. */
+  const NEARBY = { Milan: [['Bergamo', 56.05], ['Brescia', 103.83]], Bergamo: [['Brescia', 54.88], ['Milan', 58.49]], Brescia: [['Bergamo', 53.78], ['Milan', 100.85]], Moscow: [], Samara: [], Saransk: [] };
+
+  /* ---------- Data model: every city = absolute RUB prices + ratios to Moscow; any pair is computed ----------
+     REAL (Numbeo, Dec 2026): Moscow/Milan/Bergamo/Brescia prices and ratios (D0 above);
+       Moscow is 29.8% pricier than Samara (excl. rent), restaurants 66.0% pricier; Saransk restaurants 34.8% pricier than Samara.
+     ESTIMATED BY EYE (user asked, Numbeo blocked requests): everything else for Samara and Saransk
+       (index, incl. rent, purchasing power, all item prices below). */
+  const RUBPAT = /₽([\d,]+\.\d+)/;
+  const rub = str => parseFloat(str.match(RUBPAT)[1].replace(/,/g, ''));
+  const NAMES = { rest: D0.Milan.rest.map(r => r.split('|')[0]), trans: D0.Milan.trans.map(r => r.split('|')[0]) };
+  const price = {};
+  price.Moscow = { rest: D0.Milan.rest.map(r => rub(r.split('|')[1])), trans: D0.Milan.trans.map(r => rub(r.split('|')[1])) };
+  ['Milan', 'Bergamo', 'Brescia'].forEach(c => { price[c] = { rest: D0[c].rest.map(r => rub(r.split('|')[2])), trans: D0[c].trans.map(r => rub(r.split('|')[2])) }; });
+  const est = (f) => ({ rest: price.Moscow.rest.map((v, i) => Math.round(v * f.rest[i])), trans: price.Moscow.trans.map((v, i) => Math.round(v * f.trans[i])) });
+  //            meal  meal2 combo beer  imp.beer capp  soft  water | ticket pass  taxi  km   hour  gas   golf corolla
+  price.Samara  = est({ rest: [.62, .60, .62, .75, .80, .70, .75, .80], trans: [.75, .55, .70, .80, .60, .82, 1, 1] });
+  price.Saransk = est({ rest: [.80, .78, .80, .90, .95, .85, .90, .95], trans: [.60, .45, .65, .75, .50, .80, 1, 1] });
+  // ratios to Moscow: [cost excl. rent, cost incl. rent, restaurants, purchasing power]
+  const ratio = { Moscow: [1, 1, 1, 1] };
+  ['Milan', 'Bergamo', 'Brescia'].forEach(c => { ratio[c] = D0[c].stats.map(([p, d]) => 1 + (d === 'higher' ? p : -p) / 100); });
+  ratio.Samara = [1 / 1.298, 0.70, 1 / 1.66, 0.75];
+  ratio.Saransk = [0.75, 0.62, 0.81, 0.62];
+  const IDX = { Moscow: 52.7, Milan: 70.6, Brescia: 66.0, Bergamo: 56.7 };
+  IDX.Samara = +(IDX.Moscow * ratio.Samara[0]).toFixed(1);
+  IDX.Saransk = +(IDX.Moscow * ratio.Saransk[0]).toFixed(1);
+  const nf = v => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = v => `₽${nf(v)}(€${nf(v / 89.53)})`;
+  const diff = (a, b) => { const d = (b / a - 1) * 100; return `${d >= 0 ? '+' : '-'}${Math.abs(d).toFixed(1)} %`; };
+  const baseCity = () => S.home || 'Moscow';
+  const CHIPS = () => [['comparable', `Comparable to ${baseCity()}`], ['cheaper', `Cheaper than ${baseCity()}`], ['pricier', `More expensive than ${baseCity()}`]];
+  const cache_clear = () => { for (const k in cache) delete cache[k]; };
+  const cache = {};
+  function DP(t) {            // data for pair (base city -> t), same shape the screens already use
+    const h = baseCity(), k = h + '>' + t;
+    if (cache[k]) return cache[k];
+    const rows = key => NAMES[key].map((n, i) => `${n}|${money(price[h][key][i])}|${money(price[t][key][i])}|${diff(price[h][key][i], price[t][key][i])}`);
+    return (cache[k] = {
+      idx: IDX[t],
+      stats: ratio[t].map((r, i) => { const q = r / ratio[h][i]; return [+(Math.abs(q - 1) * 100).toFixed(1), q >= 1 ? 'higher' : 'lower']; }),
+      rest: rows('rest'), trans: rows('trans')
+    });
+  }
+
+  const S = { screen: 'home', home: null, chip: 'pricier', menu: null, tab: 'num', target: 'Milan', sheet: null, tip: null, saved: false };
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const bucket = c => { const p = (DP(c).stats[0][1] === 'higher' ? 1 : -1) * DP(c).stats[0][0]; return p <= -10 ? 'cheaper' : p >= 10 ? 'pricier' : 'comparable'; };
+
+  /* ---------- icons ---------- */
+  const ic = {"chev": "<svg class=\"chev\" width=\"24\" height=\"24\" viewBox=\"322.00 12.40 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M333.469 27.5341L327.997 22.061L329.058 21.0005L333.999 25.9431L338.941 21.0005L340.002 22.061L334.53 27.5341C334.389 27.6748 334.198 27.7538 333.999 27.7538C333.801 27.7538 333.61 27.6748 333.469 27.5341Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#858FA3\"/></svg>", "back": "<svg width=\"24\" height=\"24\" viewBox=\"3.70 68.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M12.4711 79.4695L17.9711 74L19.0289 75.0636L14.0636 80.0013L19.0289 84.9389L17.9711 86.0025L12.4711 80.5331C12.3296 80.3923 12.25 80.2009 12.25 80.0013C12.25 79.8016 12.3296 79.6102 12.4711 79.4695Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0E1117\"/></svg>", "wallet": "<svg width=\"24\" height=\"24\" viewBox=\"250.00 68.10 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M268.251 75.012H269C270.105 75.012 271 75.9074 271 77.012V79.0244V80.5244V83.543V85.043V86.0554C271 87.7122 269.657 89.0554 268 89.0554H256C254.343 89.0554 253 87.7122 253 86.0554V77.012C253 75.9074 253.895 75.012 255 75.012H257.874L264.359 71.2566C265.076 70.8415 265.992 71.0869 266.405 71.8049L268.251 75.012ZM266.52 75.012L265.107 72.5567L260.867 75.012H266.52ZM269 76.512H255C254.724 76.512 254.5 76.7358 254.5 77.012V86.0554C254.5 86.8838 255.172 87.5554 256 87.5554H268C268.828 87.5554 269.5 86.8838 269.5 86.0554V85.043H264C262.895 85.043 262 84.1475 262 83.043V81.0244C262 79.9198 262.895 79.0244 264 79.0244H269.5V77.012C269.5 76.7358 269.276 76.512 269 76.512ZM269.5 80.5244V83.543H264C263.724 83.543 263.5 83.3191 263.5 83.043V81.0244C263.5 80.7482 263.724 80.5244 264 80.5244H269.5Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0E1117\"/></svg>", "ruler": "<svg width=\"24\" height=\"24\" viewBox=\"290.45 68.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M302.055 77.3333H300.278M302.055 74.6667H299.389M302.055 80H299.389M302.055 85.3333H299.389M302.055 82.6666H300.278M310.055 72H306.5M308.278 72V88M310.055 88H306.5M302.055 87C302.055 87.552 301.6 88 301.039 88H295.96C295.828 88.001 295.697 87.976 295.574 87.9263C295.451 87.8766 295.34 87.8033 295.245 87.7104C295.151 87.6175 295.076 87.507 295.024 87.3851C294.972 87.2632 294.945 87.1323 294.944 87V72.8889C294.944 72.6531 295.038 72.427 295.205 72.2603C295.371 72.0937 295.597 72 295.833 72H301.039C301.6 72 302.055 72.448 302.055 73V87Z\" stroke-width=\"1.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke=\"#0E1117\"/></svg>", "mark": "<svg width=\"24\" height=\"24\" viewBox=\"330.00 68.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M342 84.3077L342.694 84.6704L347.5 87.1805V73C347.5 72.7239 347.276 72.5 347 72.5H337C336.724 72.5 336.5 72.7239 336.5 73V87.1805L341.306 84.6704L342 84.3077ZM342 86L347.537 88.8921C348.203 89.2399 349 88.7569 349 88.0057V73C349 71.8954 348.105 71 347 71H337C335.895 71 335 71.8954 335 73V88.0057C335 88.7569 335.797 89.2399 336.463 88.8921L342 86Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0E1117\"/></svg>", "markon": "<svg width=\"24\" height=\"24\" viewBox=\"330.00 116.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M335 121C335 119.895 335.895 119 337 119H347C348.105 119 349 119.895 349 121V136.006C349 136.757 348.203 137.24 347.537 136.892L342 134L336.463 136.892C335.797 137.24 335 136.757 335 136.006V121Z\" fill=\"#0E1117\"/></svg>", "pencil": "<svg width=\"24\" height=\"24\" viewBox=\"139.00 172.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M157.241 177.87L156.286 176.828C155.917 176.425 155.292 176.393 154.884 176.756L153.321 178.145L155.619 180.683L157.171 179.29C157.585 178.918 157.617 178.28 157.241 177.87ZM144.5 185.988L152.2 179.142L154.503 181.684L146.907 188.502H144.5V185.988ZM158.346 176.856L157.392 175.814C156.469 174.807 154.908 174.727 153.887 175.635L143.336 185.016C143.122 185.206 143 185.478 143 185.763V189.002C143 189.555 143.448 190.002 144 190.002H147.098C147.345 190.002 147.583 189.911 147.766 189.746L158.173 180.406C159.208 179.477 159.286 177.882 158.346 176.856ZM159 191.5H143V193H159V191.5Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#858FA3\"/></svg>", "t_num": "<svg width=\"24\" height=\"24\" viewBox=\"13.70 236.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M18.165 239V255.251C18.165 255.389 18.277 255.501 18.415 255.501H20.6663V255.5V246C20.6663 245.448 21.114 245 21.6663 245H24.6663C25.2186 245 25.6663 245.448 25.6663 246V255.5V255.501H27.6663V255.5V242C27.6663 241.448 28.114 241 28.6663 241H31.6663C32.2186 241 32.6663 241.448 32.6663 242V255.5V255.501H34.6663V257.001H18.415C17.4485 257.001 16.665 256.218 16.665 255.251V239H18.165ZM22.1663 246.5V255.5H24.1663V246.5H22.1663ZM29.1663 255.5V242.5H31.1663V255.5H29.1663Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0055FF\"/></svg>", "t_rest": "<svg width=\"24\" height=\"24\" viewBox=\"126.00 300.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M130 302L130 308C130 309.41 130.73 310.65 131.832 311.362C131.864 311.383 131.882 311.418 131.879 311.456L131.249 319.01C131.115 320.62 132.385 322 134 322C135.615 322 136.885 320.62 136.751 319.01L136.121 311.456C136.118 311.418 136.136 311.383 136.168 311.362C137.27 310.65 138 309.41 138 308V302H136.5V308C136.5 308.88 136.047 309.655 135.354 310.102C134.868 310.416 134.576 310.978 134.626 311.58L135.256 319.135C135.317 319.87 134.737 320.5 134 320.5C133.263 320.5 132.683 319.87 132.744 319.135L133.374 311.58C133.424 310.978 133.132 310.416 132.646 310.102C131.953 309.655 131.5 308.88 131.5 308L131.5 302H130ZM133.25 308.264V302H134.75V308.264C134.75 308.679 134.414 309.014 134 309.014C133.586 309.014 133.25 308.679 133.25 308.264ZM143.673 320.5H144.5V304.689C143.321 305.893 142.625 307.624 142.245 309.53C141.865 311.431 141.847 313.298 141.895 314.498C142.838 314.587 143.553 315.421 143.472 316.386L143.175 319.959C143.151 320.25 143.381 320.5 143.673 320.5ZM146 321.25V303.594V303.505V302.36V302.107C146 302.037 145.928 301.989 145.864 302.015C145.789 302.044 145.716 302.075 145.643 302.107C145.275 302.267 144.931 302.453 144.612 302.662C144.574 302.686 144.537 302.711 144.5 302.736C139.735 305.984 140.335 314.341 140.477 315.779C140.489 315.904 140.595 315.991 140.721 315.991H141.728C141.875 315.991 141.99 316.116 141.978 316.261L141.68 319.834C141.583 321 142.503 322 143.673 322H145.25C145.664 322 146 321.664 146 321.25Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0055FF\"/></svg>", "t_trans": "<svg width=\"24\" height=\"24\" viewBox=\"247.30 364.00 24 24\" fill=\"none\" aria-hidden=\"true\"><path d=\"M255.203 380.5H256.192H262.478H263.467L263.857 381.409L264.324 382.5H266.335C266.611 382.5 266.835 382.276 266.835 382V381.5V374.964C266.814 374.968 266.792 374.971 266.77 374.975C265.096 375.236 262.612 375.495 259.333 375.495C256.054 375.495 253.571 375.236 251.898 374.975C251.877 374.971 251.856 374.968 251.835 374.965V381.5V382C251.835 382.276 252.059 382.5 252.335 382.5H254.346L254.814 381.409L255.203 380.5ZM250.717 373.235C250.576 373.205 250.451 373.177 250.342 373.152C250.145 373.106 250 373.068 249.906 373.043C249.858 373.03 249.824 373.02 249.803 373.014L249.78 373.007L249.776 373.006C249.776 373.006 249.776 373.006 249.555 373.722C249.333 374.439 249.333 374.439 249.334 374.439L249.335 374.439L249.338 374.44L249.348 374.444L249.384 374.454C249.414 374.463 249.457 374.475 249.512 374.49C249.624 374.52 249.787 374.562 250.001 374.612C250.101 374.636 250.212 374.661 250.335 374.687V381.5V382C250.335 383.105 251.231 384 252.335 384H254.676C255.076 384 255.437 383.762 255.595 383.394L256.192 382H262.478L263.075 383.394C263.233 383.762 263.594 384 263.994 384H266.335C267.44 384 268.335 383.105 268.335 382V381.5V374.687C268.458 374.661 268.569 374.636 268.67 374.613C268.884 374.563 269.047 374.52 269.159 374.49C269.215 374.475 269.258 374.463 269.288 374.454L269.323 374.444L269.333 374.441L269.337 374.44L269.338 374.439C269.339 374.439 269.339 374.439 269.117 373.722C268.896 373.006 268.896 373.006 268.896 373.006L268.892 373.007L268.869 373.014C268.848 373.02 268.813 373.03 268.766 373.042C268.672 373.068 268.526 373.106 268.329 373.152C268.219 373.177 268.094 373.205 267.953 373.235L266.164 369.658C265.656 368.642 264.617 368 263.481 368H255.189C254.053 368 253.014 368.642 252.506 369.658L250.717 373.235ZM252.256 373.512L253.848 370.329C254.102 369.821 254.621 369.5 255.189 369.5H263.481C264.049 369.5 264.569 369.821 264.823 370.329L266.414 373.512C264.816 373.755 262.45 373.995 259.333 373.995C256.216 373.995 253.853 373.755 252.256 373.512ZM265.273 377.003L262.271 377.253L262.395 378.747L265.397 378.497L265.273 377.003ZM256.395 377.253L253.397 377.003L253.273 378.497L256.271 378.747L256.395 377.253Z\" fill-rule=\"evenodd\" clip-rule=\"evenodd\" fill=\"#0055FF\"/></svg>"};
+
+
+  /* ---------- pieces ---------- */
+  const topbar = () => `<div class="top"><button class="sq" data-a="back" aria-label="Back">${ic.back}</button><div class="row8"><button class="sq" aria-label="Wallet">${ic.wallet}</button><button class="sq" aria-label="Units">${ic.ruler}</button><button class="sq" data-a="save" aria-pressed="${S.saved}" aria-label="Save">${S.saved ? ic.markon : ic.mark}</button></div></div>`;
+
+  const select = (id, label, value, options, selected) => `
+    <div class="selwrap">
+      <button class="sel${value ? ' filled' : ''}${S.menu === id ? ' open' : ''}" data-a="menu" data-id="${id}" aria-haspopup="listbox" aria-expanded="${S.menu === id}">
+        <span class="col"><span class="lab">${label}</span>${value ? `<span class="val">${esc(value)}</span>` : ''}</span>${id === 'home' ? ic.chev : ic.pencil}
+      </button>
+      ${S.menu === id ? `<div class="menu" role="listbox">${options.map(o => `<button class="mi${o === selected ? ' sel-on' : ''}" role="option" aria-selected="${o === selected}" data-a="pick" data-id="${id}" data-v="${o}">${o}</button>`).join('')}</div>` : ''}
+    </div>`;
+
+  const article = city => `<div class="card art"><div class="body"><div class="tt"><div class="t">Quality of Life in ${city}</div><div class="d">How ${city} scores on safety, healthcare, climate and traffic.</div></div><button class="link" data-a="noop">Read article</button></div></div>
+    <div class="card art"><div class="body"><div class="tt"><div class="t">Health Care in ${city}</div><div class="d">Quality and cost of medical services in ${city}.</div></div><button class="link" data-a="noop">Read article</button></div></div>`;
+
+  const badge = city => `<button class="badge-i" data-a="tip" data-c="${city}" aria-label="Cost of living index ${IDX[city].toFixed(1)}">${IDX[city].toFixed(1)}</button>`;
+
+  const cityCard = (city, desc) => `<div class="card city"><div class="body"><div class="tt"><div class="t">${city}</div><div class="d">${desc}</div></div><button class="link" data-a="cmp" data-c="${city}">Compare with ${baseCity()}</button></div>${badge(city)}</div>`;
+
+  const nearOf = c => NEARBY[c].filter(([n]) => n !== baseCity());
+  const nearBlock = c => nearOf(c).length ? `<h2>Cities near ${c}</h2><div class="list">${nearOf(c).map(([n, km]) => cityCard(n, `${km} km away`)).join('')}</div>` : '';
+
+  /* ---------- screens ---------- */
+  function home() {
+    const filled = !!S.home;
+    let body;
+    if (!filled) {
+      body = `<h2>Recommended for you</h2><div class="list">${article(S.target)}</div>${nearBlock(S.target)}`;
+    } else {
+      const items = CITY_LIST.filter(c => c !== baseCity() && bucket(c) === S.chip);
+      const word = c => { const [p, dir] = DP(c).stats[0]; return `${p}% ${dir === 'higher' ? 'more expensive' : 'cheaper'} than in ${baseCity()} (excl. rent)`; };
+      body = `<div class="chips" role="group" aria-label="Filter">${CHIPS().map(([k, l]) => `<button class="chip${S.chip === k ? ' on' : ''}" data-a="chip" data-k="${k}" aria-pressed="${S.chip === k}">${l}</button>`).join('')}</div>
+        <div class="list">${items.map(c => cityCard(c, word(c))).join('')}</div>`;
+    }
+    return `<h1>Cost of living ranking<br>of cities</h1>${select('home', 'Where do you live?', S.home, HOME_CITIES, S.home)}${body}`;
+  }
+
+  const sentenceCity = c => c;
+  function stats(c) {
+    return DP(c).stats.map(([p, dir], i) => {
+      const goodWhenHigher = i === 3;
+      const good = goodWhenHigher ? dir === 'higher' : dir === 'lower';
+      return `<div class="stat"><div class="pct ${good ? 'good' : 'bad'}"><span>${p.toFixed(1)}%</span></div><div class="txt"><div class="t">${STAT_LABELS[i]}</div><div class="d">in ${sentenceCity(c)} is ${dir} than in ${baseCity()}</div></div></div>`;
+    }).join('');
+  }
+  const parse = r => { const [n, a, b, d] = r.split('|'); return { n, a: a.replace('(', '<br>').replace(')', ''), b: b.replace('(', '<br>').replace(')', ''), d }; };
+  function table(c, key, title) {
+    const rows = DP(c)[key].map((r, i) => ({ ...parse(r), i }));
+    return `<div class="table"><div class="tr head"><div>${title}</div><div>${baseCity()}</div><div>${c}</div></div>
+      ${rows.map(r => `<div role="button" tabindex="0" class="tr btn${S.sheet && S.sheet.key === key && S.sheet.i === r.i ? ' picked' : ''}" data-a="row" data-key="${key}" data-i="${r.i}"><div title="${esc(r.n)}"><span class="nm">${esc(r.n)}</span></div><div>${r.a}</div><div>${r.b}</div></div>`).join('')}</div>`;
+  }
+  function compare() {
+    const c = S.target;
+    const tabs = [['num', 'Numbers', ic.t_num], ['rest', 'Restaurants', ic.t_rest], ['trans', 'Transport', ic.t_trans]];
+    let body;
+    if (S.tab === 'num') body = `${stats(c)}<h2>Recommended for you</h2><div class="list">${article(c)}</div>${nearBlock(c)}`;
+    else if (S.tab === 'rest') body = table(c, 'rest', 'Restaurants');
+    else body = table(c, 'trans', 'Transport');
+    return `${topbar()}<h1>Compare cities</h1>
+      <div class="row8">${select('from', 'Where do you live?', baseCity(), HOME_CITIES, baseCity())}${select('to', 'Compare with', c, CITY_LIST.filter(x => x !== baseCity()), c)}</div>
+      <div class="tabs" role="tablist">${tabs.map(([k, l, i]) => `<button class="tab${S.tab === k ? ' on' : ''}" role="tab" aria-selected="${S.tab === k}" data-a="tab" data-k="${k}">${S.tab === k ? i : ''}<span class="tx">${l}</span></button>`).join('')}</div>
+      ${body}`;
+  }
+
+  function sheetHTML() {
+    const r = parse(DP(S.target)[S.sheet.key][S.sheet.i]);
+    const m = r.n.match(/^(.*?)\s*\((.*)\)$/);
+    const title = m ? m[1] : r.n, sub = m ? m[2] : '';
+    const up = r.d.trim().startsWith('+');
+    const diff = r.d.replace(/\s+/g, ' ').trim();
+    return `<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-label="${esc(title)}">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="hd"><span class="bdg ${up ? 'e' : 's'}">${esc(diff)} in ${S.target}</span><h2>${esc(title)}</h2>${sub ? `<div class="d">${esc(sub)}</div>` : ''}</div>
+      <div class="grid"><div class="g3 h"><div>${baseCity()}</div><div>${S.target}</div><div>Difference</div></div>
+      <div class="g3 v"><div>${r.a}</div><div>${r.b}</div><div>${esc(diff)}</div></div></div></div></div>`;
+  }
+
+  /* ---------- render (page only; the sheet lives on its own) ---------- */
+  function render() {
+    const page = $('#page');
+    page.innerHTML = S.screen === 'home' ? home() : compare();
+    if (S.tip) {
+      const b = page.querySelector(`[data-a="tip"][data-c="${S.tip}"]`);
+      if (b) {
+        const pr = page.getBoundingClientRect(), br = b.getBoundingClientRect();
+        page.insertAdjacentHTML('beforeend', `<div class="tip" role="tooltip" style="top:${br.bottom - pr.top + 10}px;right:${Math.max(8, pr.right - br.right)}px"><b>Cost of living rating</b><span>Shows how expensive or cheap it is to live in a city compared to New York, which is set as the benchmark at 100</span></div>`);
+      }
+    }
+  }
+
+  /* ---------- bottom sheet: slide-in, drag to close ---------- */
+  let closing = false;
+  function openSheet(key, i) {
+    if ($('#ov')) $('#ov').remove();
+    closing = false;
+    S.sheet = { key, i };
+    render();
+    $('#phone').insertAdjacentHTML('beforeend', sheetHTML());
+    const ov = $('#ov'), sh = $('#sheet');
+    sh.getBoundingClientRect();           // force layout so the transition runs
+    requestAnimationFrame(() => ov.classList.add('show'));
+    let y0 = null, dy = 0, t0 = 0;
+    sh.addEventListener('pointerdown', ev => { y0 = ev.clientY; dy = 0; t0 = performance.now(); sh.classList.add('drag'); sh.setPointerCapture(ev.pointerId); });
+    sh.addEventListener('pointermove', ev => {
+      if (y0 === null) return;
+      dy = Math.max(0, ev.clientY - y0);
+      sh.style.transform = `translateY(${dy}px)`;
+      ov.style.background = `rgba(0,0,0,${0.20 * Math.max(0, 1 - dy / sh.offsetHeight)})`;
+    });
+    const end = () => {
+      if (y0 === null) return;
+      const v = dy / Math.max(1, performance.now() - t0);
+      y0 = null; sh.classList.remove('drag');
+      sh.style.transform = ''; ov.style.background = '';
+      if (dy > 100 || (v > 0.5 && dy > 20)) closeSheet(); 
+    };
+    sh.addEventListener('pointerup', end);
+    sh.addEventListener('pointercancel', end);
+    ov.addEventListener('click', ev => { if (ev.target === ov) closeSheet(); });
+  }
+  function closeSheet() {
+    const ov = $('#ov'); if (!ov || closing) return;
+    closing = true;
+    ov.classList.remove('show');
+    const done = () => { ov.remove(); closing = false; S.sheet = null; render(); };
+    const sh = $('#sheet');
+    let fired = false;
+    sh.addEventListener('transitionend', e => { if (e.propertyName === 'transform' && !fired) { fired = true; done(); } });
+    setTimeout(() => { if (!fired) { fired = true; done(); } }, 450);
+  }
+
+  /* ---------- events ---------- */
+  const toTop = () => $('#scroll').scrollTo(0, 0);
+  document.addEventListener('click', e => {
+    if (e.target.closest('#ov')) return;
+    const t = e.target.closest('[data-a]');
+    const a = t && t.dataset.a;
+    if (S.tip && a !== 'tip') S.tip = null;
+    if (!t) { S.menu = null; render(); return; }
+    if (a === 'menu') S.menu = S.menu === t.dataset.id ? null : t.dataset.id;
+    else if (a === 'pick') {
+      const id = t.dataset.id, v = t.dataset.v;
+      if (id === 'home' || id === 'from') { S.home = v; cache_clear(); if (S.target === v) S.target = CITY_LIST.find(x => x !== v); }
+      if (id === 'to') S.target = v;
+      S.menu = null;
+    }
+    else if (a === 'chip') S.chip = t.dataset.k;
+    else if (a === 'cmp') { S.target = t.dataset.c; S.screen = 'compare'; S.tab = 'num'; S.menu = null; toTop(); }
+    else if (a === 'back') { S.screen = 'home'; S.menu = null; toTop(); }
+    else if (a === 'tab') S.tab = t.dataset.k;
+    else if (a === 'save') S.saved = !S.saved;
+    else if (a === 'row') { S.menu = null; openSheet(t.dataset.key, Number(t.dataset.i)); return; }
+    else if (a === 'tip') { S.tip = S.tip === t.dataset.c ? null : t.dataset.c; S.menu = null; }
+    if (a !== 'menu' && a !== 'pick' && a !== 'tip') S.menu = a === 'menu' ? S.menu : null;
+    render();
+  });
+  document.addEventListener('keydown', e => {
+    const row = e.target.closest && e.target.closest('.tr.btn');
+    if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); row.click(); return; }
+    if (e.key === 'Escape') { S.menu = null; S.tip = null; closeSheet(); render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
